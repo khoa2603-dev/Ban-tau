@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hải Chiến Tri Thức — Game Bắn Tàu Đối Kháng Trong Lớp</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23093258'/%3E%3Ccircle cx='14' cy='14' r='8' fill='none' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='2.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar" aria-label="Thanh điều hướng trận đấu">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="14" cy="14" r="10" />
+            <circle cx="14" cy="14" r="3" />
+            <path d="M14 2v4M14 22v4M2 14h4M22 14h4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Hải Chiến Tri Thức</h1>
+        </div>
+        <span id="header-phase-badge" class="phase-pill">Bảng điều khiển Host</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-rules" class="btn btn-ghost btn-sm" title="Xem hướng dẫn luật chơi">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4M12 8h.01" />
+          </svg>
+          <span>Luật chơi</span>
+        </button>
+
+        <button type="button" id="btn-sound" class="btn btn-ghost btn-sm" aria-pressed="true" title="Bật / Tắt âm thanh">
+          <svg id="icon-sound-on" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+          <span id="sound-label">Âm thanh</span>
+        </button>
+
+        <button type="button" id="btn-motion-toggle" class="btn btn-ghost btn-sm" aria-pressed="true" title="Bật / Tắt chuyển động sóng biển (Phím M)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0" />
+            <path d="M2 17c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0" />
+          </svg>
+          <span id="motion-label">Chuyển động: Bật</span>
+        </button>
+
+        <button type="button" id="btn-camera-mode" class="btn btn-ghost btn-sm hidden" title="Đổi góc nhìn 3D / Nhìn thẳng (Phím V)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span id="camera-mode-label">Góc nhìn: 3D</span>
+        </button>
+
+        <button type="button" id="btn-fullscreen" class="btn btn-ghost btn-sm" title="Toàn màn hình (Phím F)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          <span>Toàn màn hình</span>
+        </button>
+
+        <button type="button" id="btn-back-host" class="btn btn-outline btn-sm hidden">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>Bảng Host</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HOST SETUP & INFO BOARD -->
+    <main id="screen-host" class="screen screen-host">
+      <div class="host-layout">
+        <!-- Left Column: Host Info & Rules Briefing -->
+        <aside class="host-info-card card" aria-label="Bảng thông tin trận đấu">
+          <div class="info-hero">
+            <div class="info-hero-row">
+              <div>
+                <div class="info-badge">Dành cho Giáo viên / Host</div>
+                <h2>Bảng thông tin &amp; Điều phối trận đấu</h2>
+              </div>
+              <div class="radar-mini" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="9" opacity="0.35" />
+                  <circle cx="12" cy="12" r="4.5" opacity="0.55" />
+                  <path d="M12 12 L18.5 5.5" />
+                  <circle cx="16.2" cy="8.2" r="1.3" fill="#fde047" stroke="none" />
+                </svg>
+              </div>
+            </div>
+            <p class="lead-text">
+              Chia lớp thành 2 đội đối kháng. Mỗi đội bí mật bố trí hạm đội trong thời gian giới hạn, sau đó trả lời câu hỏi để giành quyền bắn phá bản đồ đối phương.
+            </p>
+          </div>
+
+          <ol class="briefing-steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <strong>Xếp tàu chiến luân phiên</strong>
+                <p>Đội 1 và Đội 2 lần lượt sắp xếp đội tàu của mình (xoay ngang/dọc bằng phím <kbd>R</kbd> hoặc chuột phải) trước khi đồng hồ về 0.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <strong>Trả lời câu hỏi để khai hỏa</strong>
+                <p>Hai đội lần lượt trả lời câu hỏi Trắc nghiệm (4 đáp án) hoặc Đúng/Sai. Trả lời đúng được quyền bắn vào bản đồ đối phương.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <strong>Bắn trúng bắn tiếp — Trượt thì dừng</strong>
+                <p>Nếu phát bắn trúng tàu địch, đội đó được bắn tiếp liên tục cho tới khi bắn trượt. Nếu trả lời sai, đội còn lại có quyền trả lời thay.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">4</span>
+              <div>
+                <strong>Đánh chìm toàn bộ hạm đội</strong>
+                <p>Tàu bị bắn trúng sẽ bốc cháy &amp; rung sóng; khi trúng toàn bộ các ô của một tàu, tàu sẽ phát nổ. Trận đấu kết thúc khi một đội mất toàn bộ tàu.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div id="host-summary-card" class="summary-box" aria-live="polite">
+            <div class="summary-title">Tóm tắt cấu hình hiện tại</div>
+            <div class="summary-grid">
+              <div class="summary-item">
+                <span class="summary-label">Cặp đấu</span>
+                <strong id="summary-teams" class="summary-value">Hạm Đội Đỏ vs Hạm Đội Xanh</strong>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Thời gian xếp tàu</span>
+                <strong id="summary-timer" class="summary-value mono">60 giây / đội</strong>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Bản đồ &amp; Hạm đội</span>
+                <strong id="summary-fleet" class="summary-value">8×8 • 5 tàu (17 ô)</strong>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Kho câu hỏi</span>
+                <strong id="summary-questions" class="summary-value">14 câu (TN &amp; Đ/S)</strong>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Ngôi sao hi vọng</span>
+                <strong id="summary-hope-stars" class="summary-value">1 lần / đội (Lựu đạn 3×3)</strong>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Chế độ bắn &amp; Thời lượng</span>
+                <strong id="summary-match-mode" class="summary-value">Đạn 1 ô • Không giới hạn</strong>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Match Config & Question Bank -->
+        <section class="host-config-card card" aria-label="Cấu hình màn chơi và câu hỏi">
+          <div class="tabs-header" role="tablist">
+            <button type="button" id="tab-settings" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-settings">
+              Thiết lập màn chơi
+            </button>
+            <button type="button" id="tab-questions" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-questions">
+              Ngân hàng câu hỏi (<span id="tab-q-count">12</span>)
+            </button>
+          </div>
+
+          <!-- Tab 1: Match Settings -->
+          <div id="panel-settings" class="tab-panel active" role="tabpanel" aria-labelledby="tab-settings">
+            <div class="form-section">
+              <div class="section-row">
+                <h3 class="section-heading">Số lượng &amp; tên các đội</h3>
+                <select id="select-team-count" class="select-input select-compact" aria-label="Số đội chơi">
+                  <option value="2" selected>2 đội đối kháng (1v1)</option>
+                  <option value="3">3 đội hỗn chiến (Xếp ngang)</option>
+                  <option value="4">4 đội hỗn chiến (Xếp ngang)</option>
+                </select>
+              </div>
+              <div class="two-col-grid">
+                <div class="field-group">
+                  <label for="input-team1-name" class="field-label team1-dot">Tên Đội 1 (Đỏ)</label>
+                  <input id="input-team1-name" type="text" class="text-input" maxlength="28" value="Hạm Đội Đỏ" placeholder="Ví dụ: Tổ 1 - Hải Âu" />
+                </div>
+                <div class="field-group">
+                  <label for="input-team2-name" class="field-label team2-dot">Tên Đội 2 (Xanh)</label>
+                  <input id="input-team2-name" type="text" class="text-input" maxlength="28" value="Hạm Đội Xanh" placeholder="Ví dụ: Tổ 2 - Đại Bàng" />
+                </div>
+              </div>
+              <div id="host-teams-34-row" class="two-col-grid hidden" style="margin-top: 10px;">
+                <div id="host-team3-group" class="field-group">
+                  <label for="input-team3-name" class="field-label team3-dot">Tên Đội 3 (Vàng)</label>
+                  <input id="input-team3-name" type="text" class="text-input" maxlength="28" value="Hạm Đội Vàng" placeholder="Ví dụ: Tổ 3 - Phong Ba" />
+                </div>
+                <div id="host-team4-group" class="field-group">
+                  <label for="input-team4-name" class="field-label team4-dot">Tên Đội 4 (Tím)</label>
+                  <input id="input-team4-name" type="text" class="text-input" maxlength="28" value="Hạm Đội Tím" placeholder="Ví dụ: Tổ 4 - Thủy Triều" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="section-row">
+                <h3 class="section-heading">Thời gian xếp tàu cố định mỗi đội</h3>
+                <span id="placement-seconds-badge" class="mono-pill">60 giây</span>
+              </div>
+              <div class="timer-config-row">
+                <div class="preset-chips" role="group" aria-label="Mốc thời gian nhanh">
+                  <button type="button" class="chip-btn" data-seconds="30">30s</button>
+                  <button type="button" class="chip-btn" data-seconds="45">45s</button>
+                  <button type="button" class="chip-btn active" data-seconds="60">60s</button>
+                  <button type="button" class="chip-btn" data-seconds="90">90s</button>
+                  <button type="button" class="chip-btn" data-seconds="120">120s</button>
+                </div>
+                <div class="custom-seconds-wrap">
+                  <label for="input-placement-seconds" class="sr-only">Tùy chỉnh số giây xếp tàu</label>
+                  <input id="input-placement-seconds" type="number" class="text-input mono num-input" min="10" max="300" step="5" value="60" />
+                  <span class="unit-label">giây</span>
+                </div>
+              </div>
+              <p class="helper-text">Khi hết giờ, hệ thống sẽ tự động xếp tiếp các tàu chưa đặt để trận đấu bắt đầu ngay.</p>
+            </div>
+
+            <div class="form-section">
+              <div class="section-row">
+                <h3 class="section-heading">Thời gian trả lời mỗi câu</h3>
+                <span id="question-seconds-badge" class="mono-pill">30 giây</span>
+              </div>
+              <div class="timer-config-row">
+                <div id="question-timer-chips" class="preset-chips" role="group" aria-label="Mốc thời gian trả lời câu hỏi">
+                  <button type="button" class="chip-btn" data-q-seconds="0">Không giới hạn</button>
+                  <button type="button" class="chip-btn" data-q-seconds="15">15s</button>
+                  <button type="button" class="chip-btn active" data-q-seconds="30">30s</button>
+                  <button type="button" class="chip-btn" data-q-seconds="45">45s</button>
+                  <button type="button" class="chip-btn" data-q-seconds="60">60s</button>
+                  <button type="button" class="chip-btn" data-q-seconds="90">90s</button>
+                </div>
+                <div class="custom-seconds-wrap">
+                  <label for="input-question-seconds" class="sr-only">Tùy chỉnh số giây mỗi câu hỏi</label>
+                  <input id="input-question-seconds" type="number" class="text-input mono num-input" min="0" max="300" step="5" value="30" />
+                  <span class="unit-label">giây</span>
+                </div>
+              </div>
+              <p class="helper-text">Mặc định 30 giây / câu (nhập 0 nếu muốn tắt đếm ngược). Hết giờ sẽ tự động chuyển quyền trả lời thay.</p>
+            </div>
+
+            <div class="form-section">
+              <div class="two-col-grid">
+                <div class="field-group">
+                  <label for="select-grid-size" class="field-label">Kích thước lưới biển</label>
+                  <select id="select-grid-size" class="select-input">
+                    <option value="6">6 × 6 (Nhanh — 10-15 phút)</option>
+                    <option value="8" selected>8 × 8 (Chuẩn lớp học — Khuyên dùng)</option>
+                    <option value="10">10 × 10 (Chiến thuật dài)</option>
+                    <option value="20">20 × 20 (Đại chiến — Chơi trong 1 tiết)</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="select-fleet-preset" class="field-label">Đội hình tàu chiến</label>
+                  <select id="select-fleet-preset" class="select-input">
+                    <option value="standard" selected>Tiêu chuẩn (5 tàu: 5, 4, 3, 3, 2)</option>
+                    <option value="balanced">Cân bằng (4 tàu: 4, 3, 3, 2)</option>
+                    <option value="quick">Tốc độ (3 tàu: 4, 3, 2)</option>
+                    <option value="grand8">Đại hạm đội 1 tiết (8 tàu: 28 ô)</option>
+                    <option value="mega10">Tổng lực 20×20 (10 tàu: 34 ô)</option>
+                    <option value="custom">Tùy chỉnh từng loại tàu</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="two-col-grid" style="margin-top: 10px;">
+                <div class="field-group">
+                  <label for="select-shot-mode" class="field-label">Kiểu bắn mỗi lần trả lời đúng</label>
+                  <select id="select-shot-mode" class="select-input">
+                    <option value="single" selected>Đạn đơn 1 ô (Chuẩn)</option>
+                    <option value="cross5">Pháo Chữ Thập 5 ô (+) — Hợp bàn 20×20</option>
+                    <option value="quad2x2">Bom Chùm 2×2 (4 ô) — Tốc độ nhanh</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="select-match-minutes" class="field-label">Giới hạn thời gian ván đấu</label>
+                  <select id="select-match-minutes" class="select-input">
+                    <option value="0" selected>Không giới hạn (Bắn hết tàu mới dừng)</option>
+                    <option value="30">30 phút</option>
+                    <option value="40">40 phút (Gói gọn trong 1 tiết học)</option>
+                    <option value="45">45 phút (Trọn 1 tiết THPT/THCS)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="quick-exam-bar" id="host-quick-upload">
+                <div class="quick-exam-copy">
+                  <strong>📄 Nạp tự động từ file đề (.tex / .docx / .txt / .json)</strong>
+                  <span id="host-quick-upload-status" class="helper-text">Web tự tách Trắc nghiệm, Đúng/Sai, Trả lời ngắn &amp; giữ nguyên công thức LaTeX.</span>
+                </div>
+                <label class="btn btn-secondary btn-sm file-btn">
+                  Chọn file đề
+                  <input type="file" id="input-quick-exam-file" accept=".tex,.docx,.txt,.md,.json,application/json,text/plain" hidden />
+                </label>
+              </div>
+
+              <div id="custom-fleet-box" class="custom-fleet-box hidden" aria-label="Tùy chỉnh số lượng tàu">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="section-heading">Quy tắc câu hỏi &amp; Lượt chơi</h3>
+              <div class="options-stack">
+                <label class="toggle-row">
+                  <input type="checkbox" id="chk-shuffle-questions" checked />
+                  <span>Xáo trộn thứ tự câu hỏi ngẫu nhiên</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="chk-show-explanation" checked />
+                  <span>Hiển thị giải thích đáp án (nếu có) sau khi chốt câu hỏi</span>
+                </label>
+                <div class="field-group compact-select-row">
+                  <label for="select-steal-rule" class="field-label">Khi đội kia trả lời thay thành công &amp; bắn xong:</label>
+                  <select id="select-steal-rule" class="select-input">
+                    <option value="pass_back" selected>Trả lại lượt hỏi cho đội vừa mất lượt (cân bằng nhất)</option>
+                    <option value="keep_cadence">Giữ nguyên lịch luân phiên (đội cướp lượt tiếp tục lượt của mình)</option>
+                  </select>
+                </div>
+                <div class="field-group compact-select-row">
+                  <label for="select-hope-stars" class="field-label">★ Ngôi Sao Hi Vọng (lựu đạn 3×3 ở lượt sau):</label>
+                  <select id="select-hope-stars" class="select-input">
+                    <option value="0">Tắt chế độ Ngôi sao hi vọng</option>
+                    <option value="1" selected>1 lượt / đội (Khuyên dùng)</option>
+                    <option value="2">2 lượt / đội</option>
+                    <option value="3">3 lượt / đội</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Question Bank -->
+          <div id="panel-questions" class="tab-panel" role="tabpanel" aria-labelledby="tab-questions">
+            <!-- Smart Auto Exam File Upload Dropzone -->
+            <div id="exam-dropzone" class="exam-dropzone">
+              <div class="dropzone-main">
+                <div class="dropzone-copy">
+                  <strong>📂 Kéo thả hoặc tải lên file đề (.tex, .docx, .txt, .json)</strong>
+                  <span class="helper-text">Tự động đọc đề Toán LaTeX (<code>\begin{cau}</code>, <code>\autocot</code>, <code>\choicedstable</code>, <code>\dapanTL</code>), Word hoặc đề văn bản.</span>
+                </div>
+                <label class="btn btn-primary btn-sm file-btn">
+                  Tải file đề lên
+                  <input type="file" id="input-exam-file" accept=".tex,.docx,.txt,.md,.json,application/json,text/plain" hidden />
+                </label>
+              </div>
+              <div class="dropzone-options">
+                <label class="toggle-row compact">
+                  <input type="checkbox" id="chk-import-replace" checked />
+                  <span>Dùng riêng bộ đề này (thay bộ câu hỏi cũ)</span>
+                </label>
+                <label class="toggle-row compact">
+                  <input type="checkbox" id="chk-import-essay" />
+                  <span>Bao gồm cả câu Tự luận (GV chấm miệng)</span>
+                </label>
+                <span id="exam-upload-status" class="upload-status-pill hidden" role="status"></span>
+              </div>
+            </div>
+
+            <div class="q-toolbar">
+              <div class="q-filter-group" role="group" aria-label="Lọc loại câu hỏi">
+                <button type="button" class="chip-btn active" data-qfilter="all">Tất cả</button>
+                <button type="button" class="chip-btn" data-qfilter="mcq">Trắc nghiệm</button>
+                <button type="button" class="chip-btn" data-qfilter="tf">Đúng / Sai</button>
+                <button type="button" class="chip-btn" data-qfilter="short">Trả lời ngắn</button>
+              </div>
+              <div class="q-io-actions">
+                <button type="button" id="btn-toggle-bulk" class="btn btn-outline btn-xs">Dán văn bản / JSON</button>
+                <button type="button" id="btn-export-q" class="btn btn-outline btn-xs">Xuất JSON</button>
+                <button type="button" id="btn-reset-q" class="btn btn-ghost btn-xs">Khôi phục mẫu</button>
+              </div>
+            </div>
+
+            <!-- Bulk import / JSON drawer -->
+            <div id="bulk-import-box" class="bulk-box hidden">
+              <p class="helper-text">
+                Dán mã nguồn đề LaTeX (<code>.tex</code>), JSON, văn bản <code>Câu 1: ... A. ... B. ...</code> hoặc nhập nhanh mỗi dòng:<br />
+                <code>[TN] Giải phương trình $x^2 - 5x + 6 = 0$. | $x = 2; 3$* | $x = -2; -3$ | $x = 1; 6$ | Vô nghiệm</code><br />
+                <code>[ĐS] $\int_0^1 x\,dx = \frac{1}{2}$. | Đúng* | Sai</code> • <code>[TL] Giá trị $2^{10}$ là: | 1024</code>
+              </p>
+              <textarea id="bulk-import-text" class="text-input textarea-sm" rows="4" placeholder="Dán mã nguồn .tex, văn bản đề thi hoặc JSON tại đây..."></textarea>
+              <div class="bulk-actions">
+                <label class="btn btn-outline btn-xs file-btn">
+                  Tải tệp (.tex/.docx/.json)
+                  <input type="file" id="input-import-file" accept=".tex,.docx,.txt,.md,.json,application/json,text/plain" hidden />
+                </label>
+                <button type="button" id="btn-apply-bulk" class="btn btn-primary btn-xs">Phân tích &amp; Nạp câu hỏi</button>
+                <button type="button" id="btn-close-bulk" class="btn btn-ghost btn-xs">Đóng</button>
+              </div>
+            </div>
+
+            <!-- Question Editor Form -->
+            <form id="question-form" class="q-editor-box">
+              <div class="q-editor-header">
+                <strong id="q-form-title">Thêm câu hỏi mới</strong>
+                <div class="q-type-switch" role="group" aria-label="Loại câu hỏi">
+                  <button type="button" class="type-pill active" data-qtype="mcq">Trắc nghiệm</button>
+                  <button type="button" class="type-pill" data-qtype="tf">Đúng / Sai</button>
+                  <button type="button" class="type-pill" data-qtype="short">Trả lời ngắn</button>
+                </div>
+              </div>
+
+              <div id="latex-toolbar" class="latex-toolbar" role="group" aria-label="Chèn nhanh công thức LaTeX">
+                <span class="latex-toolbar-label">LaTeX:</span>
+                <button type="button" class="latex-chip" data-latex="$|cursor|$" title="Công thức cùng dòng $...$">$a+b$</button>
+                <button type="button" class="latex-chip" data-latex="$$|cursor|$$" title="Công thức lớn giữa dòng $$...$$">$$...$$</button>
+                <button type="button" class="latex-chip" data-latex="$\frac{|cursor|}{}$" title="Phân số a/b">a/b</button>
+                <button type="button" class="latex-chip" data-latex="$\sqrt{|cursor|}$" title="Căn bậc hai">√x</button>
+                <button type="button" class="latex-chip" data-latex="$x^{|cursor|}$" title="Số mũ">xⁿ</button>
+                <button type="button" class="latex-chip" data-latex="$x_{|cursor|}$" title="Chỉ số dưới">xₙ</button>
+                <button type="button" class="latex-chip" data-latex="$\int_{|cursor|}^{} \,dx$" title="Tích phân">∫</button>
+                <button type="button" class="latex-chip" data-latex="$\lim_{x \to |cursor|}$" title="Giới hạn">lim</button>
+                <button type="button" class="latex-chip" data-latex="$\begin{cases} |cursor| \\  \end{cases}$" title="Hệ phương trình">{hệ</button>
+                <button type="button" class="latex-chip" data-latex="\le" title="Nhỏ hơn hoặc bằng">≤</button>
+                <button type="button" class="latex-chip" data-latex="\ge" title="Lớn hơn hoặc bằng">≥</button>
+                <button type="button" class="latex-chip" data-latex="\neq" title="Khác">≠</button>
+                <button type="button" class="latex-chip" data-latex="\pi" title="Số Pi">π</button>
+                <button type="button" class="latex-chip" data-latex="\infty" title="Vô cực">∞</button>
+                <button type="button" class="latex-chip" data-latex="\vec{|cursor|}" title="Véc-tơ">v⃗</button>
+                <button type="button" class="latex-chip" data-latex="^{\circ}" title="Độ (°)">°</button>
+              </div>
+
+              <div class="field-group">
+                <label for="q-prompt-input" class="sr-only">Nội dung câu hỏi</label>
+                <textarea id="q-prompt-input" class="text-input textarea-sm" rows="2" placeholder="Nhập nội dung câu hỏi (dùng $...$ hoặc $$...$$ cho công thức LaTeX, vd: Giải $\frac{x+1}{2} = 3$)..." required></textarea>
+              </div>
+
+              <div id="q-mcq-fields" class="mcq-inputs-grid">
+                <div class="option-input-row">
+                  <label class="radio-pick" title="Đánh dấu A là đáp án đúng">
+                    <input type="radio" name="mcq-correct" value="0" checked />
+                    <span class="opt-letter">A</span>
+                  </label>
+                  <input type="text" id="q-opt-0" class="text-input" placeholder="Đáp án A" />
+                </div>
+                <div class="option-input-row">
+                  <label class="radio-pick" title="Đánh dấu B là đáp án đúng">
+                    <input type="radio" name="mcq-correct" value="1" />
+                    <span class="opt-letter">B</span>
+                  </label>
+                  <input type="text" id="q-opt-1" class="text-input" placeholder="Đáp án B" />
+                </div>
+                <div class="option-input-row">
+                  <label class="radio-pick" title="Đánh dấu C là đáp án đúng">
+                    <input type="radio" name="mcq-correct" value="2" />
+                    <span class="opt-letter">C</span>
+                  </label>
+                  <input type="text" id="q-opt-2" class="text-input" placeholder="Đáp án C" />
+                </div>
+                <div class="option-input-row">
+                  <label class="radio-pick" title="Đánh dấu D là đáp án đúng">
+                    <input type="radio" name="mcq-correct" value="3" />
+                    <span class="opt-letter">D</span>
+                  </label>
+                  <input type="text" id="q-opt-3" class="text-input" placeholder="Đáp án D" />
+                </div>
+              </div>
+
+              <div id="q-tf-fields" class="tf-inputs-row hidden">
+                <span class="field-label">Đáp án đúng là:</span>
+                <label class="tf-radio-card">
+                  <input type="radio" name="tf-correct" value="0" checked />
+                  <span>Đúng</span>
+                </label>
+                <label class="tf-radio-card">
+                  <input type="radio" name="tf-correct" value="1" />
+                  <span>Sai</span>
+                </label>
+              </div>
+
+              <div id="q-short-fields" class="short-inputs-row hidden">
+                <label for="q-short-answer-input" class="field-label">Đáp án chuẩn (VD: 7,33 hoặc -8,5):</label>
+                <input type="text" id="q-short-answer-input" class="text-input mono" placeholder="Nhập đáp án ngắn (bỏ trống nếu câu tự luận chấm miệng)..." />
+              </div>
+
+              <div class="q-editor-footer">
+                <input type="text" id="q-explain-input" class="text-input" placeholder="Giải thích ngắn (không bắt buộc)" />
+                <div class="q-editor-btns">
+                  <button type="button" id="btn-cancel-edit" class="btn btn-ghost btn-sm hidden">Hủy</button>
+                  <button type="submit" id="btn-save-q" class="btn btn-secondary btn-sm">Thêm câu hỏi</button>
+                </div>
+              </div>
+              <div id="q-live-preview" class="q-live-preview hidden" aria-live="polite">
+                <div class="q-preview-label">Xem trước hiển thị Toán (LaTeX):</div>
+                <div id="q-preview-prompt" class="q-preview-prompt"></div>
+                <div id="q-preview-options" class="q-preview-options"></div>
+              </div>
+              <p id="q-form-error" class="form-error hidden" role="alert"></p>
+            </form>
+
+            <!-- Question List -->
+            <div id="question-list" class="q-list" aria-live="polite"></div>
+          </div>
+
+          <div class="host-footer">
+            <div id="host-error-banner" class="form-error hidden" role="alert"></div>
+            <button type="button" id="btn-create-match" class="btn btn-primary btn-lg start-cta">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>Tạo màn chơi</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SCREEN 2 & 3 SHARED PLAYGROUND -->
+    <main id="screen-play" class="screen screen-play hidden">
+      <!-- Placement Top & Dock Controls -->
+      <section id="placement-bar" class="placement-header hidden" aria-label="Thông tin xếp tàu">
+        <div class="placement-team-info">
+          <span id="placement-team-pill" class="team-pill team1">Lượt xếp tàu: Hạm Đội Đỏ</span>
+          <span id="placement-progress-text" class="progress-text">Đã xếp 0/5 tàu</span>
+        </div>
+        <div class="timer-display-wrap">
+          <span class="timer-caption">Thời gian còn lại</span>
+          <span id="placement-timer" class="timer-clock mono">01:00</span>
+        </div>
+      </section>
+
+      <!-- Battle Scoreboard Header -->
+      <section id="battle-scoreboard" class="battle-scoreboard hidden" aria-label="Bảng trạng thái hạm đội">
+        <div id="team1-score-card" class="team-score-card team1 active">
+          <div class="team-card-top">
+            <strong id="battle-team1-name" class="team-name">Hạm Đội Đỏ</strong>
+            <div class="team-card-badges">
+              <button type="button" id="btn-team1-hope-star" class="hope-star-btn" title="Kích hoạt Ngôi Sao Hi Vọng cho lượt sau">
+                <span class="star-icon" aria-hidden="true">★</span>
+                <span class="star-btn-text">Hi vọng</span>
+                <span id="team1-star-count" class="star-count">×1</span>
+              </button>
+              <span id="team1-alive-badge" class="alive-badge">5/5 tàu</span>
+            </div>
+          </div>
+          <div id="team1-fleet-pips" class="fleet-pips" aria-label="Tình trạng hạm đội 1"></div>
+          <div id="team1-stats-line" class="team-stats-line mono">Bắn trúng: 0 / 0</div>
+        </div>
+
+        <div class="battle-center-status">
+          <div id="battle-turn-badge" class="turn-badge team1">Lượt: Hạm Đội Đỏ</div>
+          <div id="battle-substatus" class="substatus-text">Đang trả lời câu hỏi #1</div>
+          <div id="battle-match-timer" class="match-timer-pill mono hidden" title="Thời gian còn lại của ván đấu">40:00</div>
+          <div class="battle-center-actions">
+            <button type="button" id="btn-toggle-question" class="btn btn-outline btn-xs hidden">Hiện câu hỏi</button>
+          </div>
+        </div>
+
+        <div id="team2-score-card" class="team-score-card team2">
+          <div class="team-card-top">
+            <strong id="battle-team2-name" class="team-name">Hạm Đội Xanh</strong>
+            <div class="team-card-badges">
+              <button type="button" id="btn-team2-hope-star" class="hope-star-btn" title="Kích hoạt Ngôi Sao Hi Vọng cho lượt sau">
+                <span class="star-icon" aria-hidden="true">★</span>
+                <span class="star-btn-text">Hi vọng</span>
+                <span id="team2-star-count" class="star-count">×1</span>
+              </button>
+              <span id="team2-alive-badge" class="alive-badge">5/5 tàu</span>
+            </div>
+          </div>
+          <div id="team2-fleet-pips" class="fleet-pips" aria-label="Tình trạng hạm đội 2"></div>
+          <div id="team2-stats-line" class="team-stats-line mono">Bắn trúng: 0 / 0</div>
+        </div>
+
+        <div id="team3-score-card" class="team-score-card team3 hidden">
+          <div class="team-card-top">
+            <strong id="battle-team3-name" class="team-name">Hạm Đội Vàng</strong>
+            <div class="team-card-badges">
+              <button type="button" id="btn-team3-hope-star" class="hope-star-btn" title="Kích hoạt Ngôi Sao Hi Vọng cho lượt sau">
+                <span class="star-icon" aria-hidden="true">★</span>
+                <span class="star-btn-text">Hi vọng</span>
+                <span id="team3-star-count" class="star-count">×1</span>
+              </button>
+              <span id="team3-alive-badge" class="alive-badge">5/5 tàu</span>
+            </div>
+          </div>
+          <div id="team3-fleet-pips" class="fleet-pips" aria-label="Tình trạng hạm đội 3"></div>
+          <div id="team3-stats-line" class="team-stats-line mono">Bắn trúng: 0 / 0</div>
+        </div>
+
+        <div id="team4-score-card" class="team-score-card team4 hidden">
+          <div class="team-card-top">
+            <strong id="battle-team4-name" class="team-name">Hạm Đội Tím</strong>
+            <div class="team-card-badges">
+              <button type="button" id="btn-team4-hope-star" class="hope-star-btn" title="Kích hoạt Ngôi Sao Hi Vọng cho lượt sau">
+                <span class="star-icon" aria-hidden="true">★</span>
+                <span class="star-btn-text">Hi vọng</span>
+                <span id="team4-star-count" class="star-count">×1</span>
+              </button>
+              <span id="team4-alive-badge" class="alive-badge">5/5 tàu</span>
+            </div>
+          </div>
+          <div id="team4-fleet-pips" class="fleet-pips" aria-label="Tình trạng hạm đội 4"></div>
+          <div id="team4-stats-line" class="team-stats-line mono">Bắn trúng: 0 / 0</div>
+        </div>
+      </section>
+
+      <!-- Unified Arena Workspace (Dock during placement + Canvas always) -->
+      <div class="arena-workspace">
+        <!-- Placement Dock -->
+        <aside id="placement-dock" class="placement-dock card hidden" aria-label="Kho tàu chiến">
+          <div class="dock-header">
+            <h3>Đội hình tàu chiến</h3>
+            <button type="button" id="btn-rotate-ship" class="btn btn-secondary btn-sm">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+                <polyline points="21 3 21 8 16 8" />
+              </svg>
+              <span>Xoay: <strong id="orient-label">Ngang</strong> (R)</span>
+            </button>
+          </div>
+
+          <div id="ship-dock-list" class="ship-dock-list"></div>
+
+          <div class="dock-utility-btns">
+            <button type="button" id="btn-random-fleet" class="btn btn-outline btn-sm">Xếp ngẫu nhiên</button>
+            <button type="button" id="btn-clear-fleet" class="btn btn-ghost btn-sm">Xóa hết</button>
+          </div>
+
+          <p class="dock-hint">
+            Chọn tàu rồi nhấp lên bản đồ để đặt. Nhấp chuột phải hoặc nhấn phím <kbd>R</kbd> để xoay ngang/dọc. Nhấp tàu đã đặt để dời vị trí.
+          </p>
+
+          <button type="button" id="btn-confirm-placement" class="btn btn-primary btn-lg dock-confirm-btn" disabled>
+            Hoàn tất xếp tàu
+          </button>
+        </aside>
+
+        <!-- Main Tactical Ocean Canvas -->
+        <div id="canvas-stage" class="canvas-stage">
+          <canvas id="game-canvas" aria-label="Bản đồ đại dương chiến thuật"></canvas>
+
+          <!-- Placement Instruction Pill -->
+          <div id="placement-canvas-hint" class="placement-hint-pill hidden">
+            Kéo tàu để dời vị trí • Chạm tàu để xoay • Nhấn <kbd>R</kbd> đổi hướng
+          </div>
+
+          <!-- Firing Action Floating Banner -->
+          <div id="firing-banner" class="firing-banner hidden" role="status" aria-live="polite">
+            <span id="firing-banner-dot" class="firing-dot"></span>
+            <span id="firing-banner-text">Đội 1 hãy chọn 1 ô trên bản đồ đối phương để bắn!</span>
+            <span id="firing-streak-pill" class="streak-pill hidden">Trúng liên tiếp: 1</span>
+          </div>
+
+          <!-- Sunk / Hit Event Toast on Canvas -->
+          <div id="battle-event-toast" class="battle-event-toast hidden" role="status" aria-live="polite"></div>
+
+          <!-- Placement Privacy Gate Overlay -->
+          <div id="placement-gate" class="overlay-card hidden" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+            <div id="gate-team-badge" class="gate-badge team1">Đội 1</div>
+            <h2 id="gate-title">Sẵn sàng xếp tàu cho Hạm Đội Đỏ</h2>
+            <p id="gate-desc" class="gate-desc">
+              Đội đối phương vui lòng quay đi hoặc không nhìn màn hình. Khi nhấn nút bên dưới, đồng hồ đếm ngược <strong>60 giây</strong> sẽ bắt đầu chạy.
+            </p>
+            <button type="button" id="btn-start-placement" class="btn btn-primary btn-lg">
+              Bắt đầu xếp tàu
+            </button>
+          </div>
+
+          <!-- Timeout Auto-Place Notice Overlay -->
+          <div id="placement-timeout-card" class="overlay-card hidden" role="alertdialog" aria-modal="true">
+            <div class="gate-badge warn">Hết thời gian</div>
+            <h2 id="timeout-title">Đã hết thời gian xếp tàu!</h2>
+            <p id="timeout-desc" class="gate-desc">Hệ thống đã tự động xếp ngẫu nhiên các tàu còn lại để đảm bảo đủ đội hình.</p>
+            <button type="button" id="btn-timeout-continue" class="btn btn-primary btn-lg">Tiếp tục</button>
+          </div>
+
+          <!-- Battle Question Deck Overlay -->
+          <div id="question-backdrop" class="question-backdrop hidden">
+            <section id="question-panel" class="question-deck card hidden" aria-label="Bảng câu hỏi đối kháng">
+              <div id="q-hope-badge" class="hope-deck-badge hidden">
+                ★ TUYỆT CHIÊU NGÔI SAO HI VỌNG • ĐÚNG: LỰU ĐẠN 3×3 | SAI: ĐỊCH BẮN 1 PHÁT
+              </div>
+              <div class="q-deck-top">
+                <div class="q-deck-badges">
+                  <span id="q-answering-badge" class="team-pill team1">Đội trả lời: Hạm Đội Đỏ</span>
+                  <span id="q-type-badge" class="meta-pill">Trắc nghiệm</span>
+                  <span id="q-number-badge" class="meta-pill mono">Câu 1 / 12</span>
+                  <span id="q-timer-pill" class="q-timer-pill mono" title="Thời gian trả lời còn lại">⏱ 30s</span>
+                </div>
+                <button type="button" id="btn-peek-map" class="btn btn-ghost btn-xs">Thu gọn để xem bản đồ</button>
+              </div>
+
+              <h2 id="battle-q-text" class="battle-q-text">Nội dung câu hỏi sẽ hiển thị ở đây</h2>
+
+              <div id="battle-q-options" class="battle-q-options"></div>
+
+              <!-- Short Answer / Teacher Grading Input Area -->
+              <div id="battle-short-box" class="battle-short-box hidden">
+                <div class="short-input-row">
+                  <input type="text" id="battle-short-input" class="text-input mono short-answer-input" placeholder="Nhập đáp án (hỗ trợ cả dấu phẩy/chấm, vd: 7,33 hoặc -8,5)..." />
+                  <button type="button" id="btn-submit-short" class="btn btn-primary btn-md">Kiểm tra đáp án</button>
+                </div>
+                <div class="teacher-grade-row">
+                  <span class="helper-text">Hoặc GV chấm miệng trực tiếp:</span>
+                  <button type="button" id="btn-teacher-mark-correct" class="btn btn-secondary btn-xs">✓ GV chấm Đúng</button>
+                  <button type="button" id="btn-teacher-mark-wrong" class="btn btn-outline btn-xs">✗ GV chấm Sai</button>
+                </div>
+              </div>
+
+              <!-- Steal Prompt Banner -->
+              <div id="steal-offer-bar" class="steal-bar hidden" role="region" aria-live="polite">
+                <div class="steal-message">
+                  <strong id="steal-wrong-team">Hạm Đội Đỏ</strong> <span id="steal-reason-text">trả lời chưa chính xác!</span>
+                  <span id="steal-target-team">Hạm Đội Xanh</span> <span id="steal-prompt-suffix">có muốn giành quyền trả lời thay không?</span>
+                </div>
+                <div class="steal-actions">
+                  <div id="steal-team-choices" class="steal-team-choices hidden"></div>
+                  <button type="button" id="btn-accept-steal" class="btn btn-secondary btn-md">Trả lời thay</button>
+                  <button type="button" id="btn-decline-steal" class="btn btn-outline btn-md">Bỏ qua — Chuyển lượt</button>
+                </div>
+              </div>
+
+              <!-- Question Feedback Bar -->
+              <div id="question-feedback-bar" class="feedback-bar hidden" role="status" aria-live="polite">
+                <div class="feedback-copy">
+                  <strong id="feedback-headline">Chính xác!</strong>
+                  <p id="feedback-detail"></p>
+                </div>
+                <button type="button" id="btn-proceed-after-feedback" class="btn btn-primary btn-md">Tiếp tục</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Floating Reopen Victory Banner (when inspecting board) -->
+          <div id="victory-reopen-bar" class="firing-banner hidden">
+            <span id="victory-reopen-text">Đang xem bản đồ toàn trận (bao gồm các tàu còn sống sót)</span>
+            <button type="button" id="btn-reopen-victory" class="btn btn-primary btn-xs">Xem bảng kết quả</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay Modal -->
+      <div id="screen-victory" class="victory-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="victory-card card">
+          <div class="victory-crown" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </div>
+          <span id="victory-badge" class="victory-badge">CHIẾN THẮNG TUYỆT ĐỐI</span>
+          <h2 id="victory-title">Hạm Đội Đỏ giành chiến thắng!</h2>
+          <p id="victory-subtitle" class="victory-subtitle">Toàn bộ tàu chiến của đối phương đã bị đánh chìm.</p>
+
+          <div id="victory-stats-grid" class="victory-stats-grid"></div>
+
+          <div class="victory-actions">
+            <button type="button" id="btn-inspect-final-board" class="btn btn-outline btn-md">Xem bản đồ kết thúc</button>
+            <button type="button" id="btn-play-again" class="btn btn-primary btn-md">Chơi ván mới</button>
+            <button type="button" id="btn-victory-host" class="btn btn-secondary btn-md">Về Bảng Host</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Rules Info Modal -->
+    <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title">
+      <div class="modal-card card">
+        <div class="modal-header">
+          <h2 id="modal-rules-title">Luật chơi Hải Chiến Tri Thức</h2>
+          <button type="button" id="btn-close-rules" class="btn btn-ghost btn-xs" aria-label="Đóng">Đóng</button>
+        </div>
+        <div class="modal-body">
+          <ul class="rules-list">
+            <li><strong>Chuẩn bị:</strong> Host tùy chỉnh tên đội, thời gian xếp tàu (mặc định 60 giây), kích thước lưới và bộ câu hỏi trước khi tạo màn chơi.</li>
+            <li><strong>Chế độ 2, 3 hoặc 4 đội:</strong> Chọn đấu 2 đội (1v1), 3 đội hoặc 4 đội hỗn chiến (xếp ngang toàn màn hình). Ở chế độ 3–4 đội, đội bắn có thể chọn bất kỳ vùng biển của đội còn sống nào để tấn công; đội bị đánh chìm hết tàu sẽ bị loại ngay.</li>
+            <li><strong>Xếp tàu bí mật:</strong> Từng đội lần lượt đặt toàn bộ tàu lên lưới riêng (nhấn <kbd>R</kbd> hoặc chuột phải để xoay ngang/dọc). Hết giờ sẽ tự xếp phần còn lại.</li>
+            <li><strong>Trả lời câu hỏi &amp; Bắn trúng tiếp tục:</strong> Các đội còn sống luân phiên trả lời câu hỏi Trắc nghiệm, Đúng/Sai hoặc Trả lời ngắn. Trả lời đúng được bắn; nếu bắn trúng tàu, đội đó <strong>bắn tiếp ngay</strong> cho đến khi trượt!</li>
+            <li><strong>Quyền trả lời thay:</strong> Nếu đội đang trả lời chọn sai, các đội khác có quyền nhấn <em>Trả lời thay</em> để giành lượt bắn.</li>
+            <li><strong>Ngôi Sao Hi Vọng (★):</strong> Trước lượt của mình, mỗi đội có thể bấm kích hoạt <em>Ngôi sao hi vọng</em> cho lượt sau. Trả lời đúng được bắn <strong>Lựu đạn nổ chùm 3×3 ô</strong>; trả lời sai, đội kế tiếp được bắn ngay <strong>1 phát thường</strong>!</li>
+            <li><strong>Nổ tàu &amp; Kết thúc:</strong> Khi mọi ô của một con tàu bị trúng, tàu đó phát nổ và lộ hình trên biển. Trận đấu kết thúc khi chỉ còn 1 hạm đội sống sót cuối cùng (hoặc hết giờ thi đấu).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anime / Movie Cut-In Overlay for Hope Star Ultimate Move -->
+    <div id="anime-cutin-overlay" class="anime-cutin-overlay hidden" role="dialog" aria-live="assertive" aria-label="Kích hoạt tuyệt chiêu Ngôi Sao Hi Vọng">
+      <div class="cutin-flash" aria-hidden="true"></div>
+      <div class="cutin-speedlines" aria-hidden="true"></div>
+      <div class="cutin-slash-band">
+        <div class="cutin-rays" aria-hidden="true"></div>
+        <div class="cutin-star-stage" aria-hidden="true">
+          <div class="cutin-star-ring"></div>
+          <div class="cutin-star-ring ring-2"></div>
+          <svg class="cutin-star-svg" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="hopeStarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef9c3" />
+                <stop offset="45%" stop-color="#facc15" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </linearGradient>
+            </defs>
+            <polygon points="50,4 62,36 96,38 69,59 79,92 50,73 21,92 31,59 4,38 38,36" fill="url(#hopeStarGrad)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="cutin-text-block">
+          <div id="cutin-team-tag" class="cutin-team-tag">HẠM ĐỘI ĐỎ • TUYỆT CHIÊU TỐI THƯỢNG</div>
+          <div class="cutin-move-title" data-text="NGÔI SAO HI VỌNG!">NGÔI SAO HI VỌNG!</div>
+          <div class="cutin-move-sub">
+            <span class="cutin-move-callout">★ LỰU ĐẠN NỔ CHÙM 3×3 ★</span>
+            <span class="cutin-rule-note">Áp dụng ở lượt tiếp theo • Sai: Địch bắn 1 phát thường</span>
+          </div>
+        </div>
+        <div class="cutin-particles" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/exam-parser.js"></script>
+  <script defer src="js/questions.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/pixel-sprites.js"></script>
+  <script defer src="js/three-arena.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
